@@ -1,0 +1,44 @@
+{
+  "consumables": {
+    "naoh": {
+      "name": "氢氧化钠",
+      "class": "general",
+      "grade": 2,
+      "unit": "瓶",
+      "initial_stock": 6,
+      "requires_device": null
+    },
+    "cuso4": {
+      "name": "硫酸铜",
+      "class": "general",
+      "grade": 2,
+      "unit": "瓶",
+      "initial_stock": 4,
+      "requires_device": null
+    },
+    "hcl": {
+      "name": "盐酸",
+      "class": "controlled",
+      "grade": 4,
+      "unit": "瓶",
+      "initial_stock": 2,
+      "requires_device": "fume_hood"
+    },
+    "acetone": {
+      "name": "丙酮",
+      "class": "controlled",
+      "grade": 4,
+      "unit": "瓶",
+      "initial_stock": 1,
+      "requires_device": "fume_hood"
+    }
+  },
+  "devices": {
+    "fume_hood": { "name": "通风橱", "grade": 3, "initial_state": "off" },
+    "autoclave": { "name": "高压灭菌锅", "grade": 3, "initial_state": "idle" },
+    "centrifuge": { "name": "离心机", "grade": 3, "initial_state": "idle" }
+  },
+  "spaces": {
+    "chem101": { "name": "化学实验室 101", "grade": 2, "open": "07:30-22:00" }
+  }
+}

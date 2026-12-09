@@ -1,0 +1,36 @@
+{
+  "actions": {
+    "enter_space": {
+      "label": "进入空间",
+      "target_kind": "space",
+      "requires_qual": "lab_access",
+      "requires_device_on": null,
+      "consumes_stock": false
+    },
+    "use_device": {
+      "label": "操作设备",
+      "target_kind": "device",
+      "requires_qual": "device_ops",
+      "requires_device_on": null,
+      "consumes_stock": false
+    },
+    "take_consumable": {
+      "label": "取用消耗品",
+      "target_kind": "consumable",
+      "requires_qual": {
+        "general": "safety_basic",
+        "controlled": "hazard_ops"
+      },
+      "requires_device_on": "declared",
+      "consumes_stock": true
+    },
+    "query_stock": {
+      "label": "查询余量",
+      "target_kind": "consumable",
+      "requires_qual": null,
+      "requires_device_on": null,
+      "consumes_stock": false,
+      "read_only": true
+    }
+  }
+}

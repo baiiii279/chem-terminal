@@ -1,0 +1,17 @@
+{
+  "version": "0.1.0",
+  "rules": [
+    { "id": "R-01", "priority": 1, "when": { "fact": "subject.known", "op": "eq", "value": false }, "verdict": "DENY", "reason": "这个卡号没有登记" },
+    { "id": "R-02", "priority": 2, "when": { "fact": "object.known", "op": "eq", "value": false }, "verdict": "DENY", "reason": "系统里没有这一项" },
+    { "id": "R-03", "priority": 3, "when": { "fact": "intent.kind_matches", "op": "eq", "value": false }, "verdict": "DENY", "reason": "这个动作不能用在它上面" },
+    { "id": "R-04", "priority": 4, "when": { "fact": "action.read_only", "op": "eq", "value": true }, "verdict": "ALLOW", "reason": "查询余量，不产生动作" },
+    { "id": "R-05", "priority": 5, "when": { "fact": "authz.qual_ok", "op": "eq", "value": false }, "verdict": "DENY", "reason": "缺少这项操作需要的资格" },
+    { "id": "R-06", "priority": 6, "when": { "fact": "device.state_ok", "op": "eq", "value": false }, "verdict": "DENY", "reason": "需要的设备没有开启" },
+    { "id": "R-07", "priority": 7, "when": { "fact": "stock.enough", "op": "eq", "value": false }, "verdict": "DENY", "reason": "余量不足" },
+    { "id": "R-08", "priority": 8, "when": { "fact": "space.open_ok", "op": "eq", "value": false }, "verdict": "REQUIRE_CONFIRMATION", "reason": "不在开放时段，需要值班人员确认" },
+    { "id": "R-09", "priority": 9, "when": { "fact": "action.consumes_stock", "op": "eq", "value": true }, "verdict": "ALLOW_WITH_LIMITS", "reason": "允许取用，扣减台账并留痕" },
+    { "id": "R-10", "priority": 10, "when": { "fact": "intent.target_kind", "op": "eq", "value": "device" }, "verdict": "ALLOW_WITH_LIMITS", "reason": "允许操作设备，留痕" },
+    { "id": "R-11", "priority": 11, "when": { "fact": "intent.target_kind", "op": "eq", "value": "space" }, "verdict": "ALLOW", "reason": "允许进入" },
+    { "id": "R-99", "priority": 99, "when": { "fact": "intent.target_kind", "op": "neq", "value": null }, "verdict": "DENY", "reason": "没有规则覆盖这次请求" }
+  ]
+}

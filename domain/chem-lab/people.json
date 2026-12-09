@@ -1,0 +1,9 @@
+{
+  "cards": {
+    "E1001": { "name": "李娜", "role": "student", "quals": ["safety_basic"] },
+    "E1002": { "name": "王磊", "role": "student", "quals": ["safety_basic", "hazard_ops"] },
+    "E2001": { "name": "陈静", "role": "technician", "quals": ["safety_basic", "hazard_ops", "device_ops"] },
+    "E3001": { "name": "赵敏", "role": "teacher", "quals": ["safety_basic", "hazard_ops", "device_ops", "lab_access"] },
+    "E9001": { "name": "外来访客", "role": "visitor", "quals": [] }
+  }
+}
