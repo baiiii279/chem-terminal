@@ -94,6 +94,106 @@
 
 `Chain` 哈希链，每条记录含序号、前一条指纹、本条指纹、载荷。
 
+## 网络协议
+
+场景与终端之间走网络传 JSON 消息。协议在这里定死，不做传输层抽象（ADR 0007）。以后接硬件，是照这份消息格式实现一个客户端，不是换一层壳。
+
+四条消息，每条都带 `ts`（ISO 8601）和 `req_id`（这次请求的编号）。`req_id` 把一次请求的来龙去脉串起来：人发起的那条、判定的那条、开锁的那条，同一个号。
+
+### 场景 → 终端：`state`
+
+现场状态。场景每次有变化就推一次，终端不需要问。
+
+```json
+{
+  "type": "state",
+  "ts": "2026-12-12T01:36:00+08:00",
+  "req_id": null,
+  "values": {
+    "door.open": "closed",
+    "door.lock": "locked",
+    "cabinet.open": "closed",
+    "cabinet.lock": "locked",
+    "fume_hood.on": "off",
+    "autoclave.state": "idle",
+    "centrifuge.state": "idle"
+  },
+  "people_present": ["E1002"],
+  "stock": { "hcl": 2, "naoh": 6 }
+}
+```
+
+`values` 里必须出现 `state.json` 中 `used_by_judge` 为真的每一项，缺一项终端拒绝判定并说明缺哪个，不猜默认值。
+
+### 人 → 终端：`request`
+
+三样输入各占一个字段，谁也别占谁的位置。
+
+```json
+{
+  "type": "request",
+  "ts": "2026-12-12T01:36:01+08:00",
+  "req_id": "r-0001",
+  "identity": { "card": "E1002" },
+  "target":   { "id": "hcl", "kind": "consumable" },
+  "utterance": "我取点盐酸"
+}
+```
+
+`identity` 是选角色来的，`target` 是点物件来的，`utterance` 是输入来的。三个字段都是必需的：缺 `identity` 直接拒绝，缺 `target` 回问「你要动哪一样」，缺 `utterance` 回问「你想做什么」。
+
+### 终端 → 场景：`decision`
+
+判定结论。`verdict` 是五档之一。
+
+```json
+{
+  "type": "decision",
+  "ts": "2026-12-12T01:36:01+08:00",
+  "req_id": "r-0001",
+  "verdict": "DENY",
+  "rule": "R-05",
+  "reasons": ["缺少这项操作需要的资格"],
+  "physical": false,
+  "facts_hash": "9f2c…"
+}
+```
+
+`reasons` 只能来自命中的规则，终端不自己编。`facts_hash` 是判定当时那份事实的哈希，供事后核对。`physical` 说这次判定会不会真的动东西。
+
+### 终端 → 场景：`command`
+
+开锁指令，只在 `physical` 为真时发。终端只发「开/不开」，物件怎么动是场景的事。
+
+```json
+{
+  "type": "command",
+  "ts": "2026-12-12T01:36:01+08:00",
+  "req_id": "r-0001",
+  "actuator": "cabinet_lock",
+  "open": true,
+  "ttl_s": 5
+}
+```
+
+`actuator` 只能是 `door_lock` 或 `cabinet_lock`。`ttl_s` 是开锁持续几秒，超时场景自己锁回去，不靠终端再发一次。
+
+### 回问
+
+判定不了就回 `decision`，`verdict` 用 `CLARIFY`（不在五档内，不进审计）：
+
+```json
+{
+  "type": "decision",
+  "req_id": "r-0002",
+  "verdict": "CLARIFY",
+  "rule": null,
+  "reasons": ["没听清你要做什么，请说清动作和对象"],
+  "physical": false,
+  "facts_hash": null
+}
+```
+
 ## 不变量
 
 一，引擎里不出现领域名词，由 `tests/test_no_domain_words.py` 强制。
