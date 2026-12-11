@@ -1,0 +1,124 @@
+{
+  "actuators": {
+    "door_lock": {
+      "name": "门锁",
+      "controls": "door.lock",
+      "note": "终端发开锁指令的两个执行器之一"
+    },
+    "cabinet_lock": {
+      "name": "试剂柜锁",
+      "controls": "cabinet.lock",
+      "note": "管制试剂取用时终端开这个锁"
+    }
+  },
+
+  "state": [
+    {
+      "id": "door.open",
+      "name": "门",
+      "type": "enum",
+      "values": ["closed", "open"],
+      "initial": "closed",
+      "changed_by": "person",
+      "used_by_judge": true
+    },
+    {
+      "id": "door.lock",
+      "name": "门锁",
+      "type": "enum",
+      "values": ["locked", "unlocked"],
+      "initial": "locked",
+      "changed_by": "actuator",
+      "used_by_judge": true
+    },
+    {
+      "id": "cabinet.open",
+      "name": "试剂柜",
+      "type": "enum",
+      "values": ["closed", "open"],
+      "initial": "closed",
+      "changed_by": "person",
+      "used_by_judge": true
+    },
+    {
+      "id": "cabinet.lock",
+      "name": "试剂柜锁",
+      "type": "enum",
+      "values": ["locked", "unlocked"],
+      "initial": "locked",
+      "changed_by": "actuator",
+      "used_by_judge": true
+    },
+    {
+      "id": "fume_hood.on",
+      "name": "通风橱",
+      "type": "enum",
+      "values": ["off", "on"],
+      "initial": "off",
+      "changed_by": "person",
+      "used_by_judge": true
+    },
+    {
+      "id": "autoclave.state",
+      "name": "高压灭菌锅",
+      "type": "enum",
+      "values": ["idle", "running", "fault"],
+      "initial": "idle",
+      "changed_by": "person",
+      "used_by_judge": true
+    },
+    {
+      "id": "centrifuge.state",
+      "name": "离心机",
+      "type": "enum",
+      "values": ["idle", "running"],
+      "initial": "idle",
+      "changed_by": "person",
+      "used_by_judge": true
+    },
+    {
+      "id": "people.present",
+      "name": "在场的人",
+      "type": "list",
+      "values": "people.json 里的 card",
+      "initial": [],
+      "changed_by": "card_swipe",
+      "used_by_judge": true,
+      "note": "刷卡进加一条，再刷一次销掉"
+    },
+    {
+      "id": "time.now",
+      "name": "时间",
+      "type": "datetime",
+      "values": "ISO 8601",
+      "initial": "运行时取",
+      "changed_by": "system",
+      "used_by_judge": true,
+      "note": "用于开放时段判断"
+    },
+    {
+      "id": "stock.<consumable_id>",
+      "name": "某样东西的余量",
+      "type": "int",
+      "values": ">= 0",
+      "initial": "见 assets.json 的 initial_stock",
+      "changed_by": "withdraw",
+      "used_by_judge": true,
+      "note": "取用扣一，扣到 0 再取会被拒"
+    }
+  ],
+
+  "decor": [
+    "实验台",
+    "电子天平",
+    "洗眼器",
+    "紧急喷淋",
+    "灭火器",
+    "废液桶",
+    "窗户",
+    "护目镜",
+    "手套"
+  ],
+
+  "decor_note": "装饰项只求看起来真实，不进判定。加新东西时先问：它会不会变、变了一样要不要拦人？不会就放这里。"
+}

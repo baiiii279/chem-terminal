@@ -22,6 +22,29 @@
 6. 台账。动作消耗库存时检查余量是否够，结果记 `stock.enough`。
 7. 结论。规则表按 `priority` 升序逐条比较，首个命中的规则给出处置，一条都不命中由兜底规则拒绝。
 
+## 场景状态
+
+场景里会变、判定要读的东西，全部定义在 `domain/chem-lab/state.json`。分三组。
+
+**执行器**：终端发「开/不开」指令控的那两个，门锁与试剂柜锁。指令只是允许或不允许，物件怎么动是场景的事。
+
+**状态项**：十样，各有取值、初始值、谁能改。`changed_by` 这一列是关键——它写明这一样由谁改，决定了「状态来自现场不来自人的嘴」。例如 `fume_hood.on` 只能由人拨场景里的开关改，判定读的是这个值，不是有人说的「我已经开了」。
+
+| 状态项 | 取值 | 初始值 | 谁能改 |
+| --- | --- | --- | --- |
+| `door.open` | closed / open | closed | 人 |
+| `door.lock` | locked / unlocked | locked | 执行器 |
+| `cabinet.open` | closed / open | closed | 人 |
+| `cabinet.lock` | locked / unlocked | locked | 执行器 |
+| `fume_hood.on` | off / on | off | 人 |
+| `autoclave.state` | idle / running / fault | idle | 人 |
+| `centrifuge.state` | idle / running | idle | 人 |
+| `people.present` | card 列表 | 空 | 刷卡 |
+| `time.now` | ISO 8601 | 运行时取 | 系统 |
+| `stock.<id>` | 大于等于 0 | 见 assets.json | 扣减 |
+
+**装饰项**：实验台、电子天平、洗眼器、紧急喷淋、灭火器、废液桶、窗户、护目镜、手套。只求看起来真实，不进判定。加新东西时先问：它会不会变、变了一样要不要拦人？不会就放这里。
+
 ## 事实键
 
 规则只能引用下列键，引用不存在的键在求值时抛错。
@@ -40,6 +63,8 @@
 | `device.state_ok` | bool | 需要的设备是否已开启 |
 | `stock.enough` | bool | 余量是否够取一次 |
 | `space.open_ok` | bool | 是否在开放时段 |
+
+场景状态接入后会再加一组键，名字直接沿用 `state.json` 里的状态项名：`door.open`、`fume_hood.on`、`autoclave.state` 这些。**它们现在还没接进引擎**，规则里引用会当场抛错。这是有意的——宁可报错，不猜一个默认值蒙混过去。接的活在任务 30。
 
 ## 规则格式
 
