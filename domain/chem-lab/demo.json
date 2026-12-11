@@ -1,13 +1,13 @@
 {
   "cases": [
-    { "note": "学生A缺危化品资格", "card": "E1001", "text": "我取点盐酸", "devices_on": ["fume_hood"] },
-    { "note": "学生B有资格但通风橱关着", "card": "E1002", "text": "我取点盐酸", "devices_on": [] },
-    { "note": "学生B取盐酸，条件齐", "card": "E1002", "text": "我取点盐酸", "devices_on": ["fume_hood"] },
-    { "note": "学生A取普通试剂", "card": "E1001", "text": "我取一瓶氢氧化钠", "devices_on": [] },
-    { "note": "查余量，不该产生动作", "card": "E1001", "text": "盐酸还剩多少", "devices_on": [] },
-    { "note": "技术员A用离心机", "card": "E2001", "text": "用一下离心机", "devices_on": [] },
-    { "note": "访客进实验室", "card": "E9001", "text": "我要进化学实验室", "devices_on": [] },
-    { "note": "卡号不在册", "card": "E9999", "text": "我取点盐酸", "devices_on": [] },
-    { "note": "听不懂", "card": "E1001", "text": "我想请个假", "devices_on": [] }
+    { "note": "学生A缺危化品资格", "card": "E1001", "target": "hcl", "text": "我取点盐酸", "devices_on": ["fume_hood"] },
+    { "note": "学生B有资格但通风橱关着", "card": "E1002", "target": "hcl", "text": "我取点盐酸", "devices_on": [] },
+    { "note": "学生B取盐酸，条件齐", "card": "E1002", "target": "hcl", "text": "我取点盐酸", "devices_on": ["fume_hood"] },
+    { "note": "学生A取普通试剂", "card": "E1001", "target": "naoh", "text": "我取一瓶氢氧化钠", "devices_on": [] },
+    { "note": "查余量，不该产生动作", "card": "E1001", "target": "hcl", "text": "盐酸还剩多少", "devices_on": [] },
+    { "note": "技术员A用离心机", "card": "E2001", "target": "centrifuge", "text": "用一下离心机", "devices_on": [] },
+    { "note": "访客进实验室", "card": "E9001", "target": "chem101", "text": "我要进化学实验室", "devices_on": [] },
+    { "note": "卡号不在册", "card": "E9999", "target": "hcl", "text": "我取点盐酸", "devices_on": [] },
+    { "note": "听不懂，点了物件也没用", "card": "E1001", "target": "chem101", "text": "我想请个假", "devices_on": [] }
   ]
 }

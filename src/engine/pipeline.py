@@ -4,11 +4,13 @@ from datetime import datetime, time
 from typing import Any
 
 from engine.authz import qual_ok
-from engine.brain import read
+from engine.brain import read_action
 from engine.core import Clarify, Fact, Intent, ObjectKind, Outcome
 from engine.ledger import Ledger
 from engine.load import Scene
 from engine.policy import evaluate
+
+CLARIFY_QUESTION = "没听清你要做什么，请说清动作和对象"
 
 
 def _within(window: str, now: datetime) -> bool:
@@ -65,12 +67,20 @@ def _collect(scene: Scene, card: str, intent: Intent, ledger: Ledger,
     return facts
 
 
-def decide(scene: Scene, ledger: Ledger, card: str, text: str, *,
+def decide(scene: Scene, ledger: Ledger, *,
+           card: str, target: str, utterance: str,
            devices_on: set[str] | None = None,
            now: datetime | None = None) -> Outcome | Clarify:
-    intent = read(text, scene)
-    if not intent.understood:
-        return Clarify("没听清你要做什么，请说清动作和对象")
+    """三样输入各传各的：card 管身份，target 管对象，utterance 管动作意图。
+
+    对象由调用方给，与话里说什么无关。话只用来解析动作。
+    """
+    action = read_action(utterance, scene)
+    if action is None:
+        return Clarify(CLARIFY_QUESTION)
+    kind = scene.kind_of(target)
+    intent = Intent(action=action, target=target, target_kind=kind,
+                    understood=True, raw=utterance)
     facts = _collect(scene, card, intent, ledger,
                      devices_on or set(), now or datetime.now())
     rule, verdict = evaluate(scene.rules, facts)

@@ -22,7 +22,8 @@ def main(argv: list[str] | None = None) -> int:
     executor = Executor(ledger, chain)
 
     for case in cases:
-        result = decide(scene, ledger, case["card"], case["text"],
+        result = decide(scene, ledger, card=case["card"],
+                        target=case["target"], utterance=case["text"],
                         devices_on=set(case.get("devices_on", [])))
         prefix = f"{case['note']:<14} {case['text']:<16}"
         if isinstance(result, Clarify):
