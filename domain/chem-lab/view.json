@@ -45,6 +45,78 @@
       "size": [4.2, 0.88, 1.15],
       "color": "#c8c2b4",
       "clickable": false
+    },
+    {
+      "id": "balance",
+      "kind": "decor",
+      "label": "电子天平",
+      "pos": [-2.6, 0.88, -0.2],
+      "size": [0.55, 0.32, 0.5],
+      "color": "#8f97a3",
+      "clickable": false
+    },
+    {
+      "id": "eyewash",
+      "kind": "decor",
+      "label": "洗眼器",
+      "pos": [3.4, 0, -3.4],
+      "size": [0.5, 1.5, 0.5],
+      "color": "#6fae8f",
+      "clickable": false
+    },
+    {
+      "id": "shower",
+      "kind": "decor",
+      "label": "紧急喷淋",
+      "pos": [4.2, 2.3, -3.4],
+      "size": [0.75, 0.12, 0.75],
+      "color": "#6fae8f",
+      "clickable": false
+    },
+    {
+      "id": "extinguisher",
+      "kind": "decor",
+      "label": "灭火器",
+      "pos": [-4.3, 0, 1.6],
+      "size": [0.32, 0.85, 0.32],
+      "color": "#c2452f",
+      "clickable": false
+    },
+    {
+      "id": "waste",
+      "kind": "decor",
+      "label": "废液桶",
+      "pos": [3.2, 0, -1.2],
+      "size": [0.72, 1.05, 0.72],
+      "color": "#5f6b52",
+      "clickable": false
+    },
+    {
+      "id": "window",
+      "kind": "decor",
+      "label": "窗户",
+      "pos": [-6.0, 1.7, -0.8],
+      "size": [0.1, 1.5, 2.6],
+      "color": "#9fc4dd",
+      "clickable": false
+    },
+    {
+      "id": "goggles",
+      "kind": "decor",
+      "label": "护目镜",
+      "pos": [-1.6, 0.9, -0.2],
+      "size": [0.32, 0.13, 0.24],
+      "color": "#d8b23f",
+      "clickable": false
+    },
+    {
+      "id": "gloves",
+      "kind": "decor",
+      "label": "手套",
+      "pos": [-0.9, 0.9, -0.2],
+      "size": [0.3, 0.12, 0.26],
+      "color": "#b0785c",
+      "clickable": false
     }
   ],
 
