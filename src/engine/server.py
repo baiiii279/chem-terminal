@@ -72,11 +72,11 @@ class Terminal:
 
     def apply_state(self, values: dict[str, Any],
                     people_present: list[str]) -> dict[str, Any]:
-        missing = [k for k in self.required_state_keys() if k not in values]
-        if missing:
-            raise ValueError(f"缺状态项：{missing}")
         self.values.update(values)
         self.people_present = list(people_present)
+        missing = [k for k in self.required_state_keys() if k not in self.values]
+        if missing:
+            raise ValueError(f"缺状态项：{missing}")
         msg = self.state_message()
         self.record("in", "state", msg)
         return msg

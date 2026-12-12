@@ -37,8 +37,18 @@ def test_scene_payload_has_view_and_people(scene: Scene) -> None:
 
 def test_apply_state_requires_every_key(scene: Scene) -> None:
     t = build_terminal(scene)
+    del t.values["door.open"]
     with pytest.raises(ValueError, match="缺状态项"):
-        t.apply_state({"door.open": "closed"}, [])
+        t.apply_state({"cabinet.open": "open"}, [])
+
+
+def test_partial_push_merges_instead_of_overwriting(scene: Scene) -> None:
+    """场景只报自己动过的那一样，不该把别人改的盖掉。"""
+    t = build_terminal(scene)
+    t.apply_state(_values(on="on"), ["E1002"])
+    t.apply_state({"cabinet.open": "open"}, [])
+    assert t.values["fume_hood.on"] == "on"
+    assert t.values["cabinet.open"] == "open"
 
 
 def test_apply_state_accepts_full_set(terminal: Terminal) -> None:
@@ -64,6 +74,34 @@ def test_consumable_command_targets_the_store(scene: Scene) -> None:
     assert out["decision"]["verdict"] == "ALLOW_WITH_LIMITS"
     assert out["command"]["target"] == "cabinet"
     assert out["command"]["state_key"] == "cabinet.open"
+
+
+def test_allow_withdraws_one_from_the_ledger(scene: Scene) -> None:
+    t = build_terminal(scene)
+    t.apply_state(_values(on="on"), ["E1002"])
+    assert t.ledger.stock_of("hcl") == 2
+    t.handle_request(card="E1002", target="hcl", utterance="我取点盐酸")
+    assert t.ledger.stock_of("hcl") == 1
+    assert t.state_message()["stock"]["hcl"] == 1
+
+
+def test_short_stock_is_denied_not_partly_filled(scene: Scene) -> None:
+    t = build_terminal(scene)
+    t.apply_state(_values(on="on"), ["E1002"])
+    t.handle_request(card="E1002", target="hcl", utterance="我取点盐酸")
+    t.handle_request(card="E1002", target="hcl", utterance="我取点盐酸")
+    out = t.handle_request(card="E1002", target="hcl", utterance="我取点盐酸")
+    assert out["decision"]["verdict"] == "DENY"
+    assert out["decision"]["rule"] == "R-07"
+    assert out["command"] is None
+    assert t.ledger.stock_of("hcl") == 0
+
+
+def test_query_never_touches_the_ledger(scene: Scene) -> None:
+    t = build_terminal(scene)
+    t.apply_state(_values(on="on"), ["E1002"])
+    t.handle_request(card="E1002", target="hcl", utterance="盐酸还剩多少")
+    assert t.ledger.stock_of("hcl") == 2
 
 
 def test_denial_has_no_command(terminal: Terminal) -> None:

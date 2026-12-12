@@ -42,6 +42,7 @@
 
   var meshes = {};
   var pickedId = null;
+  var pickedMesh = null;
   var state = { values: {}, people_present: [], stock: {} };
   var currentRole = null;
   var layout = { objects: [] };
@@ -110,6 +111,24 @@
       g.add(glow);
     }
 
+    if (def.kind === "consumable_store") {
+      body.material.color = new THREE.Color("#6e5a48");
+      body.material.transparent = true;
+      body.material.opacity = 0.22;
+      var door = box(def.size[0] * 0.96, def.size[1] * 0.92, 0.07, def.color);
+      door.position.set(0, def.size[1] / 2, def.size[2] / 2 + 0.03);
+      door.name = "front";
+      door.castShadow = true;
+      g.add(door);
+      var shelf = box(def.size[0] * 0.88, 0.05, def.size[2] * 0.8, "#4a3d31");
+      shelf.position.set(0, def.size[1] * 0.5, 0);
+      shelf.name = "shelf";
+      g.add(shelf);
+      var bottles = new THREE.Group();
+      bottles.name = "bottles";
+      g.add(bottles);
+    }
+
     var lever = null;
     if (def.state_key) {
       lever = box(0.16, 0.34, 0.16, "#d8a13f");
@@ -123,6 +142,29 @@
     g.userData = { id: def.id, def: def, body: body, sash: sash, lever: lever };
     scene.add(g);
     meshes[def.id] = g;
+    if (def.kind === "consumable_store") fillBottles(g);
+  }
+
+  var bottleColors = ["#c9d8e4", "#d8c9a0", "#a0c9b0", "#d8a0a0", "#b0a0d8"];
+
+  function fillBottles(g) {
+    var holder = g.getObjectByName("bottles");
+    if (!holder) return;
+    while (holder.children.length) holder.remove(holder.children[0]);
+    var ids = Object.keys(state.stock || {}).sort();
+    ids.forEach(function (id, col) {
+      var count = state.stock[id] | 0;
+      for (var i = 0; i < count; i++) {
+        var b = box(0.17, 0.3, 0.17,
+          bottleColors[col % bottleColors.length]);
+        b.position.set(-0.75 + col * 0.42, 0.34 + i * 0.34, 0.62);
+        b.name = "bottle-" + id + "-" + i;
+        b.castShadow = true;
+        b.userData.pickId = id;
+        b.userData.pickLabel = "瓶 " + id;
+        holder.add(b);
+      }
+    });
   }
 
   function applyLook(id) {
@@ -148,8 +190,18 @@
       g.userData.lever.rotation.x = on ? -0.6 : 0.6;
       g.userData.lever.material.color = new THREE.Color(on ? 0x4caf7d : 0xd8a13f);
     }
-    if (id === "cabinet" && val === "open") {
-      body.material.emissive = new THREE.Color(0x2f4a38);
+    if (id === "cabinet") {
+      var front = g.getObjectByName("front");
+      var open = (val === "open");
+      if (front) {
+        front.position.z = g.userData.def.size[2] / 2 + 0.03 +
+          (open ? 0.72 : 0);
+        front.rotation.y = open ? -0.5 : 0;
+        front.material.color = new THREE.Color(open ? "#8a7156"
+          : g.userData.def.color);
+      }
+      body.material.emissive = new THREE.Color(open ? 0x2f4a38 : 0x000000);
+      fillBottles(g);
     }
     if (id === "door") {
       body.material.color = new THREE.Color(val === "open" ? 0x6c8f6c : 0x9a8f7a);
@@ -158,6 +210,11 @@
 
   function refreshLooks() {
     Object.keys(meshes).forEach(applyLook);
+    scene.traverse(function (o) {
+      if (!o.userData || !o.userData.pickId) return;
+      var on = (o === pickedMesh);
+      o.material.emissive = new THREE.Color(on ? 0x2c5f8f : 0x000000);
+    });
   }
 
   var raycaster = new THREE.Raycaster();
@@ -202,27 +259,55 @@
 
   canvas.addEventListener("click", function (e) {
     if (dragMoved) return;
-    var g = hitAt(e);
-    if (!g) return;
-    var id = g.userData.id;
-    var lever = e.target === canvas ? null : null;
-
     var r = canvas.getBoundingClientRect();
     mouse.x = ((e.clientX - r.left) / r.width) * 2 - 1;
     mouse.y = -((e.clientY - r.top) / r.height) * 2 + 1;
     raycaster.setFromCamera(mouse, camera);
-    var onLever = raycaster.intersectObjects(
-      g.userData.lever ? [g.userData.lever] : [], false).length > 0;
 
-    if (onLever && g.userData.def.state_key) {
-      toggleState(g.userData.def.state_key);
-      return;
+    var hits = raycaster.intersectObjects(scene.children, true);
+    var lever = null, bottle = null, owner = null;
+    for (var i = 0; i < hits.length; i++) {
+      var o = hits[i].object;
+      if (!lever && o.name === "lever") lever = o;
+      if (!bottle && o.userData && o.userData.pickId) bottle = o;
+      if (!owner) {
+        var p = o;
+        while (p && !p.userData.id) p = p.parent;
+        if (p && p.userData.id) owner = p;
+      }
+      if (lever && bottle && owner) break;
     }
-    if (g.userData.def.clickable) {
-      pickedId = id;
+
+    if (lever) {
+      var lo = lever.parent;
+      if (lo && lo.userData.def && lo.userData.def.state_key) {
+        toggleState(lo.userData.def.state_key);
+        return;
+      }
+    }
+    if (bottle) {
+      pickedId = bottle.userData.pickId;
+      pickedMesh = bottle;
       refreshLooks();
       document.getElementById("picked").textContent =
-        "已选中：" + g.userData.def.label + "（" + id + "）";
+        "已选中：" + bottle.userData.pickLabel + "（" + pickedId + "）";
+      return;
+    }
+    if (!owner) return;
+    if (owner.userData.id === "cabinet") {
+      pickedId = null;
+      pickedMesh = null;
+      refreshLooks();
+      document.getElementById("picked").textContent =
+        "试剂柜：点柜里的瓶子，选要取的东西";
+      return;
+    }
+    if (owner.userData.def.clickable) {
+      pickedId = owner.userData.id;
+      pickedMesh = owner.userData.body;
+      refreshLooks();
+      document.getElementById("picked").textContent =
+        "已选中：" + owner.userData.def.label + "（" + owner.userData.id + "）";
     }
   });
 
@@ -393,8 +478,18 @@
         state.values[cmd.state_key] = cmd.open ? "unlocked" : "locked";
       }
       pushState();
+      if (cmd.open && cmd.ttl_s) {
+        clearTimeout(relockTimer);
+        relockTimer = setTimeout(function () {
+          state.values[cmd.state_key] = cmd.state_key.endsWith(".on")
+            ? "off" : cmd.state_key.endsWith(".lock") ? "locked" : "closed";
+          pushState();
+        }, cmd.ttl_s * 1000);
+      }
     }
   }
+
+  var relockTimer = null;
 
   function resize() {
     var w = window.innerWidth, h = window.innerHeight;
