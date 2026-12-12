@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>边缘终端 · 3D 虚拟实验室</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<canvas id="stage"></canvas>
+
+<aside id="panel">
+  <h1>边缘终端</h1>
+  <p class="sub" id="conn">连接中…</p>
+
+  <section>
+    <h2>一 · 选角色</h2>
+    <select id="role"></select>
+    <p class="hint" id="who">还没选人</p>
+  </section>
+
+  <section>
+    <h2>二 · 点场景里的物件</h2>
+    <p class="hint" id="picked">没选物件。点 3D 里的东西。</p>
+  </section>
+
+  <section>
+    <h2>三 · 说一句话</h2>
+    <form id="say">
+      <input id="text" placeholder="比如：开一下通风橱" autocomplete="off">
+      <button type="submit">判定</button>
+    </form>
+    <div id="verdict" class="verdict">还没判定</div>
+    <ul id="reasons"></ul>
+  </section>
+
+  <section>
+    <h2>现场状态</h2>
+    <table id="state"></table>
+  </section>
+
+  <section>
+    <h2>协议消息</h2>
+    <ol id="log"></ol>
+  </section>
+</aside>
+
+<script src="/vendor/three.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

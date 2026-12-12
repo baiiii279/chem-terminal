@@ -5,7 +5,7 @@ from typing import Any
 
 from engine.authz import qual_ok
 from engine.brain import read_action
-from engine.core import Clarify, Fact, Intent, ObjectKind, Outcome
+from engine.core import Clarify, Fact, Intent, ObjectKind, Outcome, hash_facts
 from engine.ledger import Ledger
 from engine.load import Scene
 from engine.policy import evaluate
@@ -88,4 +88,5 @@ def decide(scene: Scene, ledger: Ledger, *,
     snapshot = {k: Fact(v, "scene") for k, v in facts.items()}
     physical = not bool(facts["action.read_only"])
     return Outcome(verdict=verdict, rule=str(rule["id"]), reasons=reason,
-                   facts=snapshot, physical=physical)
+                   facts=snapshot, physical=physical,
+                   facts_hash=hash_facts(facts))

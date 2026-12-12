@@ -1,0 +1,130 @@
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #14171c;
+  color: #e7e3da;
+  font: 14px/1.6 "Segoe UI", "Microsoft YaHei", sans-serif;
+}
+
+#stage {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+#panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 320px;
+  height: 100%;
+  padding: 20px 18px;
+  background: rgba(20, 23, 28, 0.94);
+  border-left: 1px solid #2c3138;
+  overflow-y: auto;
+}
+
+h1 {
+  margin: 0;
+  font-size: 18px;
+  letter-spacing: 0.06em;
+}
+
+.sub {
+  margin: 4px 0 18px;
+  color: #8a9099;
+  font-size: 12px;
+}
+
+section {
+  margin-bottom: 20px;
+  padding-top: 14px;
+  border-top: 1px solid #2c3138;
+}
+
+h2 {
+  margin: 0 0 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #8a9099;
+  letter-spacing: 0.12em;
+}
+
+.hint {
+  margin: 6px 0 0;
+  color: #a8aeb6;
+  font-size: 12px;
+}
+
+select, input {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid #363c44;
+  border-radius: 4px;
+  background: #1c2026;
+  color: #e7e3da;
+  font: inherit;
+}
+
+button {
+  margin-top: 8px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 4px;
+  background: #3f7fbf;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:hover { background: #4f92d4; }
+
+.verdict {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 4px;
+  background: #1c2026;
+  border-left: 3px solid #6b7380;
+  font-size: 13px;
+}
+
+.verdict.ALLOW { border-left-color: #4caf7d; }
+.verdict.ALLOW_WITH_LIMITS { border-left-color: #7fbf4f; }
+.verdict.REQUIRE_CONFIRMATION { border-left-color: #d8a13f; }
+.verdict.DENY { border-left-color: #d8563f; }
+.verdict.CLARIFY { border-left-color: #6b7380; }
+
+#reasons {
+  margin: 8px 0 0;
+  padding-left: 18px;
+  color: #a8aeb6;
+  font-size: 12px;
+}
+
+#state {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+#state td {
+  padding: 4px 0;
+  border-bottom: 1px solid #242930;
+}
+
+#state td:first-child { color: #8a9099; }
+#state td:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+
+#log {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 11px;
+  color: #7c838c;
+}
+
+#log li { margin-bottom: 3px; word-break: break-all; }
+#log li b { color: #9fb8d0; font-weight: 600; }

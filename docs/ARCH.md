@@ -170,13 +170,16 @@
   "type": "command",
   "ts": "2026-12-12T01:36:01+08:00",
   "req_id": "r-0001",
-  "actuator": "cabinet_lock",
+  "target": "cabinet",
+  "state_key": "cabinet.open",
   "open": true,
   "ttl_s": 5
 }
 ```
 
-`actuator` 只能是 `door_lock` 或 `cabinet_lock`。`ttl_s` 是开锁持续几秒，超时场景自己锁回去，不靠终端再发一次。
+`target` 是场景里那个物件，`state_key` 是它对应的那一项状态。终端只说「开或不开」，物件怎么动、动画怎么走是场景的事。`ttl_s` 是开几秒，超时场景自己锁回去，不靠终端再发一次。
+
+哪个动作该动哪个物件，由场景数据推：动设备就动那台设备本身，消耗品动试剂柜，空间动门。终端代码里不写任何物件名。
 
 ### 回问
 

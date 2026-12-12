@@ -1,7 +1,10 @@
 from __future__ import annotations
 
+import hashlib
 from dataclasses import dataclass, field
 from enum import Enum
+
+from engine.audit import canonical
 
 
 class ObjectKind(Enum):
@@ -48,6 +51,7 @@ class Outcome:
     reasons: tuple[str, ...]
     facts: dict[str, Fact] = field(default_factory=dict)
     physical: bool = True
+    facts_hash: str = ""
 
     @property
     def opens(self) -> bool:
@@ -58,3 +62,8 @@ class Outcome:
 @dataclass(frozen=True)
 class Clarify:
     question: str
+
+
+def hash_facts(facts: dict[str, object]) -> str:
+    body = canonical(facts)
+    return hashlib.sha256(body.encode("utf-8")).hexdigest()

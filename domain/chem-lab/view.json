@@ -1,0 +1,52 @@
+{
+  "room": {
+    "id": "chem101",
+    "label": "化学实验室 101",
+    "floor": [12, 9],
+    "wall_height": 3.2
+  },
+
+  "objects": [
+    {
+      "id": "fume_hood",
+      "kind": "device",
+      "label": "通风橱",
+      "state_key": "fume_hood.on",
+      "pos": [-3.4, 0, -2.6],
+      "size": [2.5, 2.15, 1.15],
+      "color": "#7f9bb3",
+      "clickable": true
+    },
+    {
+      "id": "cabinet",
+      "kind": "consumable_store",
+      "label": "试剂柜",
+      "state_key": "cabinet.open",
+      "pos": [-0.2, 0, -2.9],
+      "size": [2.1, 2.0, 0.85],
+      "color": "#b3947f",
+      "clickable": true
+    },
+    {
+      "id": "door",
+      "kind": "actuator_target",
+      "label": "门",
+      "state_key": "door.open",
+      "pos": [-3.0, 0, 3.2],
+      "size": [1.75, 2.35, 0.16],
+      "color": "#9a8f7a",
+      "clickable": true
+    },
+    {
+      "id": "bench",
+      "kind": "decor",
+      "label": "实验台",
+      "pos": [-1.6, 0, -0.2],
+      "size": [4.2, 0.88, 1.15],
+      "color": "#c8c2b4",
+      "clickable": false
+    }
+  ],
+
+  "view_note": "这一份是 3D 布局，不是判定数据。判定只读 state.json 里的状态项，位置颜色这些只是怎么摆好看。"
+}
