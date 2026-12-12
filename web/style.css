@@ -83,6 +83,28 @@ button {
 
 button:hover { background: #4f92d4; }
 
+#cams {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+#cams button {
+  margin-top: 0;
+  padding: 5px 10px;
+  font-size: 12px;
+  background: #2a3038;
+  border: 1px solid #363c44;
+  color: #c9ced6;
+  border-radius: 4px;
+}
+
+#cams button:hover {
+  background: #3f7fbf;
+  border-color: #3f7fbf;
+  color: #fff;
+}
+
 .verdict {
   margin-top: 12px;
   padding: 10px 12px;
