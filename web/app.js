@@ -630,18 +630,21 @@
     else if (key.endsWith(".lock")) state.values[key] = flip ? "locked" : "unlocked";
     else if (key.endsWith(".state")) state.values[key] = flip ? "idle" : "running";
     else state.values[key] = flip ? "closed" : "open";
-    pushState();
+    pushState({ values: oneValue(key) });
   }
 
-  function pushState() {
+  function oneValue(key) {
+    var v = {};
+    v[key] = state.values[key];
+    return v;
+  }
+
+  function pushState(patch) {
     busy = true;
     fetch("/api/state", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        values: state.values,
-        people_present: state.people_present
-      })
+      body: JSON.stringify(patch || {})
     })
       .then(function (r) { return r.json(); })
       .then(function (msg) {
@@ -650,6 +653,7 @@
         setConn(true);
         state.values = msg.values;
         state.stock = msg.stock;
+        state.people_present = msg.people_present || [];
         renderState();
         renderLog();
         refreshLooks();
@@ -667,9 +671,11 @@
         if (msg.error) return;
         setConn(true);
         var changed = JSON.stringify(msg.values) !== JSON.stringify(state.values) ||
-          JSON.stringify(msg.stock) !== JSON.stringify(state.stock);
+          JSON.stringify(msg.stock) !== JSON.stringify(state.stock) ||
+          JSON.stringify(msg.people_present || []) !== JSON.stringify(state.people_present);
         state.values = msg.values;
         state.stock = msg.stock;
+        state.people_present = msg.people_present || [];
         renderState();
         if (changed) {
           refreshLooks();
@@ -692,8 +698,9 @@
     Object.keys(state.stock).forEach(function (k) {
       rows.push("<tr><td>余量 " + k + "</td><td>" + state.stock[k] + "</td></tr>");
     });
+    var who = state.people_present || [];
     rows.push("<tr><td>在场</td><td>" +
-      (state.people_present.length ? state.people_present.join(" ") : "空") +
+      (who.length ? who.join(" ") : "空") +
       "</td></tr>");
     t.innerHTML = rows.join("");
   }
@@ -728,20 +735,21 @@
               " · " + p.role + "</option>";
           }).join("");
         sel.addEventListener("change", function () {
+          var prev = currentRole;
           currentRole = sel.value;
+          var patch = {};
+          if (prev) patch.people_remove = [prev];
           if (!currentRole) {
-            state.people_present = [];
             document.getElementById("who").textContent = "还没选人";
           } else {
             var me = (data.people || []).filter(function (p) {
               return p.card === currentRole;
             })[0];
-            state.people_present = [currentRole];
+            patch.people_add = [currentRole];
             document.getElementById("who").textContent = "已刷卡：" +
               (me ? me.name : currentRole) + "（" + currentRole + "）";
           }
-          state.values["people.present"] = state.people_present.slice();
-          pushState();
+          pushState(patch);
         });
 
         var cam = document.getElementById("cams");
@@ -808,7 +816,7 @@
     else if (k.endsWith(".lock")) state.values[k] = cmd.open ? "unlocked" : "locked";
     else if (k.endsWith(".state")) state.values[k] = cmd.open ? "running" : "idle";
     else state.values[k] = cmd.open ? "open" : "closed";
-    pushState();
+    pushState({ values: oneValue(k) });
     if (cmd.open && cmd.ttl_s) {
       clearTimeout(relockTimer);
       relockTimer = setTimeout(function () {
@@ -816,7 +824,7 @@
         else if (k.endsWith(".lock")) state.values[k] = "locked";
         else if (k.endsWith(".state")) state.values[k] = "idle";
         else state.values[k] = "closed";
-        pushState();
+        pushState({ values: oneValue(k) });
       }, cmd.ttl_s * 1000);
     }
   }

@@ -71,9 +71,20 @@ class Terminal:
         }
 
     def apply_state(self, values: dict[str, Any],
-                    people_present: list[str]) -> dict[str, Any]:
+                    people_present: list[str] | None = None,
+                    people_add: list[str] | None = None,
+                    people_remove: list[str] | None = None) -> dict[str, Any]:
         self.values.update(values)
-        self.people_present = list(people_present)
+        if people_present is not None:
+            self.people_present = list(people_present)
+        if people_remove:
+            gone = set(people_remove)
+            self.people_present = [c for c in self.people_present if c not in gone]
+        for card in people_add or []:
+            if card not in self.people_present:
+                self.people_present.append(card)
+        if people_present is not None or people_add is not None or people_remove:
+            self.values["people.present"] = list(self.people_present)
         missing = [k for k in self.required_state_keys() if k not in self.values]
         if missing:
             raise ValueError(f"缺状态项：{missing}")

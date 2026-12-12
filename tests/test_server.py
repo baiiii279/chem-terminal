@@ -46,9 +46,42 @@ def test_partial_push_merges_instead_of_overwriting(scene: Scene) -> None:
     """场景只报自己动过的那一样，不该把别人改的盖掉。"""
     t = build_terminal(scene)
     t.apply_state(_values(on="on"), ["E1002"])
-    t.apply_state({"cabinet.open": "open"}, [])
+    t.apply_state({"cabinet.open": "open"})
     assert t.values["fume_hood.on"] == "on"
     assert t.values["cabinet.open"] == "open"
+    assert t.people_present == ["E1002"]
+
+
+def test_two_terminals_do_not_overwrite_each_other(scene: Scene) -> None:
+    """A 端改门、B 端改通风橱，两边都不能丢。"""
+    t = build_terminal(scene)
+    t.apply_state(_values(), [])
+    t.apply_state({"door.open": "open"})
+    t.apply_state({"fume_hood.on": "on"})
+    t.apply_state({"door.open": "closed"})
+    assert t.values["fume_hood.on"] == "on"
+    assert t.values["door.open"] == "closed"
+
+
+def test_people_delta_merges_by_card(scene: Scene) -> None:
+    t = build_terminal(scene)
+    t.apply_state(_values(), [])
+    t.apply_state({}, people_add=["E1001", "E1002", "E1001"])
+    assert t.people_present == ["E1001", "E1002"]
+    t.apply_state({}, people_remove=["E1001"])
+    assert t.people_present == ["E1002"]
+    t.apply_state({}, people_add=["E1002", "E2001"])
+    assert t.people_present == ["E1002", "E2001"]
+
+
+def test_people_present_value_is_derived_by_server(scene: Scene) -> None:
+    t = build_terminal(scene)
+    t.apply_state(_values(), [])
+    t.apply_state({}, people_add=["E3001"])
+    assert t.values["people.present"] == ["E3001"]
+    t.apply_state({}, people_remove=["E3001"])
+    assert t.values["people.present"] == []
+    assert t.state_message()["people_present"] == []
 
 
 def test_apply_state_accepts_full_set(terminal: Terminal) -> None:

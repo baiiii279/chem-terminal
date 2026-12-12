@@ -79,9 +79,12 @@ class Handler(BaseHTTPRequestHandler):
             return
         if path == "/api/state":
             try:
+                people = body.get("people_present")
                 msg = self.terminal.apply_state(
                     dict(body.get("values", {})),
-                    list(body.get("people_present", [])))
+                    None if people is None else list(people),
+                    list(body.get("people_add") or []),
+                    list(body.get("people_remove") or []))
             except ValueError as exc:
                 self._json(400, {"error": str(exc)})
                 return
